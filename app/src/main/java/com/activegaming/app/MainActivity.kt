@@ -4,10 +4,9 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
-import android.hardware.usb.UsbConstants
-import android.hardware.usb.UsbManager
 import android.os.Bundle
 import android.provider.Settings
+import android.view.InputDevice
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
@@ -107,19 +106,17 @@ class MainActivity : Activity() {
     }
 
     private fun usbStatus(): String {
-        val um = getSystemService(USB_SERVICE) as UsbManager
         var kb = false
         var ms = false
-        for (dev in um.deviceList.values) {
-            for (i in 0 until dev.interfaceCount) {
-                val itf = dev.getInterface(i)
-                if (itf.interfaceClass == UsbConstants.USB_CLASS_HID) {
-                    if (itf.interfaceProtocol == 1) kb = true
-                    if (itf.interfaceProtocol == 2) ms = true
-                }
-            }
+        for (id in InputDevice.getDeviceIds()) {
+            val dev = InputDevice.getDevice(id) ?: continue
+            if (dev.isVirtual) continue
+            val s = dev.sources
+            if ((s and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE) ms = true
+            if ((s and InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD &&
+                dev.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC) kb = true
         }
-        return "Teclado USB: ${if (kb) "✅" else "❌"}    Mouse USB: ${if (ms) "✅" else "❌"}"
+        return "Teclado: ${if (kb) "✅" else "❌"}    Mouse: ${if (ms) "✅" else "❌"}"
     }
 
     private fun begin() {
