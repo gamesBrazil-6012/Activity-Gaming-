@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Active Gaming</string>
+    <string name="service_description">Permite que o Active Gaming simule toques na tela e leia o teclado e mouse USB para mapear controles de jogos.</string>
+</resources>
